@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社会救助计算器   作者：刘帅康</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+         background-color: #f0f8ff;
+        }
+      .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background-color: #fff;
+        }
+       .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        label, input {
+            display: block;
+            margin-bottom: 10px;
+        }
+        .result {
+           margin-top: 20px;
+            font-size: 1.4em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+  <div class="container">
+    <h1>赡养费计算器</h1>
+	<div>计算每户赡养家庭根据文件需要支付被赡养人员每人每月的赡养费用。</div>
+	<p></p>
+   <div class="input-group">
+    <label for="familySavings">法定赡养家庭存款总数：</label>
+    <input type="number" id="familySavings" placeholder="请输入家庭存款总数">
+    </div>
+     <div class="input-group">
+    <label for="familyIncome">法定赡养家庭总月收入：<a href="https://m12333.cn/policy/wrib.html" target="_blank">全国各省市最低工资标准</a></label>
+    <input type="number" id="familyIncome" placeholder="请输入家庭月收入">
+      </div>
+     <div class="input-group">
+    <label for="familyMembers">法定赡养家庭人数：</label>
+    <input type="number" id="familyMembers" placeholder="请输入家庭人数">
+      </div>
+     <div class="input-group">
+    <label for="lowIncomeStandard">当前月低保标准：</label>
+    <input type="number" id="lowIncomeStandard" placeholder="请输入月低保标准">
+      </div>
+     <div class="input-group">
+    <label for="dependents">被赡养人数（计法定赡养人父亲、母亲，一般不大于2）：</label>
+    <input type="number" id="dependents" placeholder="请输入被赡养人数">
+      </div>
+    <button onclick="calculate()">计算该户需提供的赡养费</button>
+    
+    <div class="result" id="result"></div>
+   </div>
+
+   
+    <script>
+        function calculate() {
+            const familySavings = parseFloat(document.getElementById('familySavings').value);
+            const familyIncome = parseFloat(document.getElementById('familyIncome').value);
+            const familyMembers = parseFloat(document.getElementById('familyMembers').value);
+            const lowIncomeStandard = parseFloat(document.getElementById('lowIncomeStandard').value);
+            const dependents = parseFloat(document.getElementById('dependents').value);
+            
+            if (isNaN(familySavings) || isNaN(familyIncome) || isNaN(familyMembers) || isNaN(lowIncomeStandard) || isNaN(dependents)) {
+                alert( "请输入有效的数字！");
+                return;
+            }
+            
+            let savingsPerMonth = ((familySavings / familyMembers) - 36 * lowIncomeStandard) * 0.05 / dependents;
+            let incomePerMonth = ((familyIncome / familyMembers) - 2 * lowIncomeStandard) * 0.5 / dependents;
+            
+            // 如果savingsPerMonth和incomePerMonth小于0，则设置为0
+            if (savingsPerMonth < 0) {
+                savingsPerMonth = 0;
+            }
+            if (incomePerMonth < 0) {
+                incomePerMonth = 0;
+            }
+
+            const totalPerMonth = savingsPerMonth + incomePerMonth;
+           
+            let resultText = `金融资产折合每月赡养费: ${savingsPerMonth.toFixed(2)} 元/人/月\n`;
+            resultText += `每月收入应付赡养费: ${incomePerMonth.toFixed(2)} 元/人/月\n`;
+            resultText += `两项之和: ${totalPerMonth.toFixed(2)} 元/人/月\n`;
+            
+            if (totalPerMonth > lowIncomeStandard) {
+                resultText += '很遗憾，该家庭提供的赡养费过高，被赡养家庭已不符合低保政策。';
+            }
+            
+            document.getElementById('result').innerText = resultText;
+        }
+           
+        
+    </script>
+<div class="container">
+	 <h1>车辆价值计算器</h1>
+	 <div>计算6年以上车辆，无车损险情况下折旧价格。</div>
+	 <p></p>
+	 <div class="input-group">
+    <label for="purchasePrice">新车购置价格（单位：元）：</label>
+
+	<div class="input-group">
+    <input type="number" id="purchasePrice" placeholder="请输入新车购置价格">
+ </div>
+	<div class="input-group">
+    <label for="purchaseDate">购买年月（格式如201801）：</label>
+ </div>
+	<div class="input-group">
+    <input type="text" id="purchaseDate" placeholder="请输入购买年月，如201801">
+ </div>
+
+    <button onclick="calculateCarValue()">计算车辆价值</button>
+    <div class="result" id="resultcar"></div>
+</div>
+    <script>
+        function calculateCarValue() {
+            const purchasePrice = parseFloat(document.getElementById('purchasePrice').value);
+            const purchaseDate = document.getElementById('purchaseDate').value;
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1;
+            
+            if (!purchasePrice || !purchaseDate) {
+                alert("请填写新车购置价格和购买年月哦~");
+                return;
+            }
+
+            const purchaseYear = parseInt(purchaseDate.substring(0, 4));
+            const purchaseMonth = parseInt(purchaseDate.substring(4, 6));
+
+            if (isNaN(purchaseYear) || isNaN(purchaseMonth) || purchaseYear > currentYear || (purchaseYear === currentYear && purchaseMonth > currentMonth)) {
+                alert("请输入有效的购买年月哦~");
+                return;
+            }
+
+            const monthsUsed = (currentYear - purchaseYear) * 12 + currentMonth - purchaseMonth;
+            const depreciation = purchasePrice * monthsUsed * 0.006;
+            const maxDepreciation = purchasePrice * 0.7;
+            const actualDepreciation = Math.min(depreciation, maxDepreciation);
+            const carValue = purchasePrice - actualDepreciation;
+
+            document.getElementById('resultcar').innerText = `车辆价值：${carValue.toFixed(2)} 元`;
+        }
+		</script>
+</body>
+</html>
